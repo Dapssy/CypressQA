@@ -1,0 +1,69 @@
+
+name: Weekly Cypress Automation
+
+on:
+  push:
+    branches:
+      - main
+
+  schedule:
+    - cron: '0 7 * * 1,5'
+
+  workflow_dispatch:
+
+jobs:
+  cypress-run:
+    name: Run Cypress Tests
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Execute Cypress Tests
+        uses: cypress-io/github-action@v7
+        env:
+          CYPRESS_EMAIL: ${{ secrets.CYPRESS_EMAIL }}
+          CYPRESS_PASSWORD: ${{ secrets.CYPRESS_PASSWORD }}
+        with:
+          browser: chrome
+          spec: cypress/e2e/CypressPractice/HomePage/HompagePOM.cy.js,cypress/e2e/CypressPractice/OrderPage/orderPage.cy.js
+
+      - name: Upload Cypress Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cypress-test-results
+          path: |
+            cypress/screenshots/
+            cypress/videos/
+            reports/
+          if-no-files-found: ignore
+          retention-days: 30
+
+      - name: Email Test Results
+        if: always()
+        uses: dawidd6/action-send-mail@v4
+        with:
+          server_address: smtp.gmail.com
+          server_port: 465
+          secure: true
+          username: ${{ secrets.MAIL_USERNAME }}
+          password: ${{ secrets.MAIL_PASSWORD }}
+          subject: "Cypress Automation - ${{ job.status }}"
+          to: ${{ secrets.MAIL_TO }}
+          from: Cypress Automation
+          body: |
+            Hello,
+
+            Your Cypress test execution has finished.
+
+            Repository: ${{ github.repository }}
+            Test status: ${{ job.status }}
+            Branch: ${{ github.ref_name }}
+
+            View execution and download test results:
+            ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+            Regards,
+            Cypress Automation

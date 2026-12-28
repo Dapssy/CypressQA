@@ -1,21 +1,25 @@
 ///<reference types="cypress" />
 import LoginPage from '../pages/Loginpages'
+import { getCredentials } from '../pages/TestCredentials'
 
 describe('Coffee Shop Login', () => {
+  let loginPage
+
   beforeEach(() => {
-  cy.visit('https://www.qavicola.com/cypress/login')
-   })
+    loginPage = new LoginPage()
+  })
 
-    it('Verify the Right username and password opens account', () => {
-    const loginPage = new LoginPage()
-    loginPage.Login('apostolostv3@gmail.com', 'Olayinka1')
-    cy.contains('Log out').should('be.visible')
+  it('logs in with valid credentials', () => {
+    getCredentials().then(({ email, password }) => {
+      loginPage.login(email, password)
+      cy.contains('Log out').should('be.visible')
     })
+  })
 
-      it('Verify the right username and wrong password opens account', () => {
-    const loginPage = new LoginPage()
-    loginPage.Login('apostolostv3@gmail.com', 'WrongPassword123')
-    cy.contains('Invalid email or password').should('be.visible')
+  it('shows an error for an invalid password', () => {
+    getCredentials().then(({ email, password }) => {
+      loginPage.login(email, `${password}-invalid`)
+      cy.contains('Invalid email or password').should('be.visible')
     })
-    })
-    
+  })
+})
