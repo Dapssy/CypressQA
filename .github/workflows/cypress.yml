@@ -20,14 +20,24 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Execute Cypress Tests
+      - name: Execute Home Page Cypress Tests
         uses: cypress-io/github-action@v7
         env:
           CYPRESS_EMAIL: ${{ secrets.CYPRESS_EMAIL }}
           CYPRESS_PASSWORD: ${{ secrets.CYPRESS_PASSWORD }}
         with:
           browser: chrome
-          spec: cypress/e2e/CypressPractice/HomePage/HompagePOM.cy.js,cypress/e2e/CypressPractice/OrderPage/orderPage.cy.js
+          spec: cypress/e2e/CypressPractice/HomePage/HompagePOM.cy.js
+
+      - name: Execute Order Page Cypress Test
+        if: always()
+        uses: cypress-io/github-action@v7
+        env:
+          CYPRESS_EMAIL: ${{ secrets.CYPRESS_EMAIL }}
+          CYPRESS_PASSWORD: ${{ secrets.CYPRESS_PASSWORD }}
+        with:
+          browser: chrome
+          spec: cypress/e2e/CypressPractice/OrderPage/orderPage.cy.js
 
       - name: Upload Cypress Reports
         if: always()
