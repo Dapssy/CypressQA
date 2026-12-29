@@ -16,7 +16,7 @@ describe('Coffee Shop Login', () => {
     })
   })
 
-  it('shows an error for an invalid password', () => {
+  it('shows an error for an invalid password.', () => {
     getCredentials().then(({ email, password }) => {
       loginPage.login(email, `${password}-invalid`)
       cy.contains('Invalid email or password').should('be.visible')
